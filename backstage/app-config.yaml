@@ -104,6 +104,9 @@ backend:
   # auth:
   #   keys:
   #     - secret: ${BACKEND_SECRET}
+  reading:
+    allow:
+      - host: raw.githubusercontent.com
   baseUrl: http://localhost:7007
   listen:
     port: 7007
@@ -193,6 +196,9 @@ catalog:
     # so Backstage can discover and display the self-service-platform component.
     - type: file
       target: ../../catalog-info.yaml
+
+    - type: url
+      target: https://raw.githubusercontent.com/akilengineer/RockPaperScissors/main/catalog-info.yaml
 
     # Local example data, file locations are relative to the backend process, typically `packages/backend`
     - type: file
