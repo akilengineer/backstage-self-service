@@ -1,4 +1,4 @@
-# backstage-self-service-platform
+# Backstage Self Service Platform
 Home lab focused on building a self service infrastructure platform.
 
 ## Intent
