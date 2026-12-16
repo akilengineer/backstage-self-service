@@ -1,0 +1,84 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: static-website-infrastructure
+  title: Static Website Infrastructure
+  description: Generate AWS static website infrastructure using internal Terraform modules.
+
+spec:
+  owner: user:default/guest
+  type: infrastructure
+
+  parameters:
+  - title: Application Details
+    required:
+    - application_name
+    - domain_name
+    - aws_region
+    - repoUrl
+    properties:
+      application_name:
+        title: Application Name
+        type: string
+        description: Name of the application.
+        ui:field: EntityNamePicker
+
+      domain_name:
+        title: Domain Name
+        type: string
+        description: Apex domain name for the website.
+        ui:placeholder: example.com
+
+      aws_region:
+        title: AWS Region
+        type: string
+        description: AWS region for application infrastructure.
+        default: us-east-1
+
+      repoUrl:
+        title: GitHub Repository
+        type: string
+        description: Select the repository that needs infrastructure.
+        ui:field: RepoUrlPicker
+        ui:options:
+          allowedHosts:
+          - github.com
+          allowedOwners:
+          - akilengineer
+
+  steps:
+  - id: fetch-base
+    name: Generate Terraform Configuration
+    action: fetch:template
+    input:
+      url: ./content
+      templateFileExtension: .nunjucks
+      values:
+        application_name: ${{ parameters.application_name }}
+        domain_name: ${{ parameters.domain_name }}
+        aws_region: ${{ parameters.aws_region }}
+
+  - id: publish-pr
+    name: Create Pull Request
+    action: publish:github:pull-request
+    input:
+      repoUrl: ${{ parameters.repoUrl }}
+      branchName: feature/static-website-${{ parameters.application_name }}
+      targetBranchName: main
+      title: "Add static website infrastructure for ${{ parameters.application_name }}"
+      description: |
+        ## Summary
+        Adds Terraform configuration for static website infrastructure.
+
+        ## Resources
+        - S3 bucket
+        - CloudFront distribution
+        - ACM certificate
+        - Route 53 DNS records
+      sourcePath: .
+      commitMessage: "feat: add static website infrastructure"
+
+  output:
+    text:
+    - title: Selected Repository
+      content: ${{ parameters.repoUrl }}
