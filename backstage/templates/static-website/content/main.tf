@@ -23,7 +23,7 @@ resource "aws_acm_certificate" "website" {
 
 # CloudFront distribution
 module "cloudfront" {
-  source = "git::https://github.com/akilengineer/terraform-modules.git//modules/InternalCloudFront?ref=v0.1.1"
+  source = "git::https://github.com/akilengineer/terraform-modules.git//modules/InternalCloudFront?ref=v0.1.2"
 
   origin_domain_name  = module.s3.bucket_regional_domain_name
   aliases             = [var.domain_name]
