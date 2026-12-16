@@ -1,0 +1,3 @@
+application_name = "${{ values.application_name }}"
+domain_name      = "${{ values.domain_name }}"
+aws_region       = "${{ values.aws_region }}"
