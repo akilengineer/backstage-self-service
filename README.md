@@ -5,23 +5,82 @@ Home lab focused on building a self service infrastructure platform.
 The goal is to simulate something a company would build internally to make life easier for its software engineers while reducing the amount of manual work required from DevOps and Platform Engineering teams.
 Think of it as building an internal portal where developers can request the resources they need, create applications, deploy software, and access documentation without having to manually coordinate every step with the infrastructure team.
 
-### Problem being solved
-Given a company has 15 software engineering teams.
+## Repository Architecture
 
-A developer wants to build a new Python application.
+This project is part of a small, modular infrastructure ecosystem consisting of three repositories. Each repository has a clearly defined responsibility, allowing shared infrastructure, reusable Terraform components, and application deployments to remain independently managed.
 
-The process normally looks like:
-1. Contact DevOps to request a GitHub repository.
-2. Ask for an ECR repository to store Docker images.
-3. Request AWS infrastructure.
-4. Ask someone to configure the CI/CD pipeline.
-5. Request a Kubernetes namespace.
-6. Ask DevOps to configure deployment permissions.
-7. Find documentation explaining how everything works.
-This creates bottlenecks.
+### Repository Responsibilities
 
-The DevOps team becomes responsible for repeatedly fulfilling similar requests.
+| Repository | Responsibility |
+|---|---|
+| `platform-foundation` | Establishes shared AWS infrastructure, Terraform state management, GitHub Actions OIDC authentication, IAM deployment roles, and foundational security controls. |
+| `terraform-modules` | Contains reusable Terraform modules that standardize AWS resource provisioning across projects. |
+| `RockPaperScissors` | Contains application source code, application-specific Terraform configurations, and CI/CD workflows that consume the shared infrastructure and Terraform modules. |
 
-### How it is being solved
+### How the Repositories Work Together
 
-By leveraging Backstage which is an open-source framework for building internal developer portals (IDPs) that give teams a single, unified place to find, create, and manage software.
+#### 1. platform-foundation — Shared Infrastructure
+
+The `platform-foundation` repository establishes the foundational AWS resources required by other projects.
+
+Responsibilities include:
+
+- Creating and managing the centralized Terraform state S3 bucket.
+- Configuring GitHub Actions OIDC authentication with AWS.
+- Managing IAM roles and trust policies for GitHub Actions deployments.
+- Providing permissions for Terraform state access and infrastructure provisioning.
+- Establishing foundational security and cost-management controls.
+
+This repository provides the shared infrastructure foundation without requiring each application repository to recreate account-level resources.
+
+#### 2. terraform-modules — Reusable Infrastructure
+
+The `terraform-modules` repository contains reusable Terraform modules for provisioning AWS infrastructure.
+
+Instead of duplicating resource definitions across application repositories, projects can reference versioned modules and supply their own configuration variables.
+
+For example, an application can consume reusable modules for:
+
+- S3 buckets
+- CloudFront distributions
+- IAM roles and policies
+- Networking resources
+
+This promotes consistency, maintainability, and reuse across infrastructure projects.
+
+#### 3. RockPaperScissors — Application Infrastructure and Deployment
+
+The `RockPaperScissors` repository contains the application and its application-specific infrastructure configuration.
+
+It consumes modules from `terraform-modules` and uses the shared deployment foundation established by `platform-foundation`.
+
+Its responsibilities include:
+
+- Maintaining application source code.
+- Defining application-specific infrastructure using Terraform.
+- Referencing reusable Terraform modules.
+- Running CI/CD workflows to validate, plan, and apply infrastructure changes.
+- Building and deploying application updates.
+
+### Deployment Relationship
+
+The overall relationship follows this sequence:
+
+1. `platform-foundation` establishes the shared AWS foundation and GitHub Actions authentication.
+2. `terraform-modules` provides reusable infrastructure components.
+3. `RockPaperScissors` references the shared modules and defines its application infrastructure.
+4. GitHub Actions authenticates to AWS using the OIDC configuration established by `platform-foundation`.
+5. Terraform initializes the appropriate state key in the centralized S3 backend.
+6. Terraform validates, plans, and applies the application infrastructure.
+7. Application CI/CD handles application build and deployment.
+
+### Design Principles
+
+The three-repository architecture follows several infrastructure design principles:
+
+- **Separation of concerns:** Shared account-level infrastructure, reusable modules, and application-specific infrastructure are maintained independently.
+- **Reusability:** Terraform modules can be consumed by multiple application repositories.
+- **Security:** GitHub Actions uses OIDC-based authentication rather than long-lived AWS access keys.
+- **State isolation:** A centralized state bucket can maintain separate state keys for different Terraform configurations.
+- **Modularity:** Changes to shared infrastructure, reusable modules, and application infrastructure can be managed independently.
+- **Cost efficiency:** Shared foundational resources avoid unnecessary duplication across projects.
