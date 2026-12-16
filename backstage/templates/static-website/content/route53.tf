@@ -1,3 +1,4 @@
+
 # Route 53 hosted zone
 resource "aws_route53_zone" "website" {
   name = var.domain_name
@@ -28,7 +29,9 @@ resource "aws_route53_record" "acm_validation" {
 resource "aws_acm_certificate_validation" "website" {
   provider                = aws.use1
   certificate_arn         = aws_acm_certificate.website.arn
-  validation_record_fqdns = [for record in aws_route53_record.acm_validation : record.fqdn]
+  validation_record_fqdns = [
+    for record in aws_route53_record.acm_validation : record.fqdn
+  ]
 }
 
 # CloudFront apex domain A record
@@ -55,4 +58,10 @@ resource "aws_route53_record" "cloudfront_aaaa" {
     zone_id                = module.cloudfront.distribution_hosted_zone_id
     evaluate_target_health = false
   }
+}
+
+# Route 53 nameservers
+output "route53_nameservers" {
+  description = "Nameservers to configure at the domain registrar."
+  value       = aws_route53_zone.website.name_servers
 }
