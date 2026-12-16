@@ -52,6 +52,7 @@ spec:
     action: fetch:template
     input:
       url: ./content
+      targetPath: terraform
       templateFileExtension: .nunjucks
       values:
         application_name: ${{ parameters.application_name }}
