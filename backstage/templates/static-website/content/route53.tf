@@ -27,8 +27,8 @@ resource "aws_route53_record" "acm_validation" {
 
 # ACM certificate validation
 resource "aws_acm_certificate_validation" "website" {
-  provider                = aws.use1
-  certificate_arn         = aws_acm_certificate.website.arn
+  provider        = aws.use1
+  certificate_arn = aws_acm_certificate.website.arn
   validation_record_fqdns = [
     for record in aws_route53_record.acm_validation : record.fqdn
   ]
