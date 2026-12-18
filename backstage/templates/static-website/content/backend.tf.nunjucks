@@ -1,8 +1,12 @@
 terraform {
   backend "s3" {
-    bucket  = "project-foundation-tfstate"
-    key     = "RockPaperScissors/terraform.tfstate"
-    region  = "us-east-1"
-    encrypt = true
+    bucket = "project-foundation-tfstate"
+    # Each app keeps its state under its own prefix. The prefix must match
+    # the app's key in platform-foundation's repository-config.tfvars, which
+    # is the only state prefix its deploy role can access.
+    key          = "${{ values.application_name }}/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
   }
 }
