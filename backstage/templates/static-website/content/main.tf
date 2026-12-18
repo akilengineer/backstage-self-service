@@ -1,6 +1,6 @@
 # S3 bucket
 module "s3" {
-  source = "git::https://github.com/akilengineer/terraform-modules.git//modules/InternalS3?ref=v0.1.1"
+  source = "git::https://github.com/akilengineer/terraform-modules.git//modules/InternalS3?ref=v0.1.3"
 
   bucket_name        = var.application_name
   versioning_enabled = true
