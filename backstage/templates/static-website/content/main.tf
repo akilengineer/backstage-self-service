@@ -4,6 +4,8 @@ module "s3" {
 
   bucket_name        = var.application_name
   versioning_enabled = true
+  attach_policy      = true
+  policy             = data.aws_iam_policy_document.cloudfront_access.json
 
   tags = var.tags
 }
@@ -55,9 +57,4 @@ data "aws_iam_policy_document" "cloudfront_access" {
       values   = [module.cloudfront.distribution_arn]
     }
   }
-}
-
-resource "aws_s3_bucket_policy" "cloudfront_access" {
-  bucket = module.s3.bucket_id
-  policy = data.aws_iam_policy_document.cloudfront_access.json
 }
