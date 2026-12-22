@@ -84,3 +84,15 @@ The three-repository architecture follows several infrastructure design principl
 - **State isolation:** A centralized state bucket can maintain separate state keys for different Terraform configurations.
 - **Modularity:** Changes to shared infrastructure, reusable modules, and application infrastructure can be managed independently.
 - **Cost efficiency:** Shared foundational resources avoid unnecessary duplication across projects.
+
+
+### In Use
+
+https://github.com/user-attachments/assets/ccaee720-a407-48ac-87eb-f800219d8282
+
+
+
+
+
+
+
