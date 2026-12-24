@@ -12,17 +12,10 @@ spec:
   parameters:
   - title: Application Details
     required:
-    - application_name
     - domain_name
     - aws_region
     - repoUrl
     properties:
-      application_name:
-        title: Application Name
-        type: string
-        description: Name of the application.
-        ui:field: EntityNamePicker
-
       domain_name:
         title: Domain Name
         type: string
@@ -38,7 +31,7 @@ spec:
       repoUrl:
         title: GitHub Repository
         type: string
-        description: Select the repository that needs infrastructure.
+        description: Enter the GitHub repository URL where the Terraform configuration will be generated. Enter the name exactly as it appears on GitHub.
         ui:field: RepoUrlPicker
         ui:options:
           allowedHosts:
@@ -55,7 +48,7 @@ spec:
       targetPath: terraform
       templateFileExtension: .nunjucks
       values:
-        application_name: ${{ parameters.application_name }}
+        application_name: ${{ parameters.repoUrl | parseRepoUrl | pick('repo') }}
         domain_name: ${{ parameters.domain_name }}
         aws_region: ${{ parameters.aws_region }}
 
@@ -64,9 +57,9 @@ spec:
     action: publish:github:pull-request
     input:
       repoUrl: ${{ parameters.repoUrl }}
-      branchName: feature/static-website-${{ parameters.application_name }}
+      branchName: feature/static-website-${{ parameters.repoUrl | parseRepoUrl | pick('repo') }}
       targetBranchName: main
-      title: "Add static website infrastructure for ${{ parameters.application_name }}"
+      title: "Add static website infrastructure for ${{ parameters.repoUrl | parseRepoUrl | pick('repo') }}"
       description: |
         ## Summary
         Adds Terraform configuration for static website infrastructure.
