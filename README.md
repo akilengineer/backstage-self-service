@@ -134,9 +134,6 @@ It contains two important components:
 The template uses Backstage's built-in UI fields to provide a more controlled user experience.
 
 ```yaml
-application_name:
-  ui:field: EntityNamePicker
-
 repoUrl:
   ui:field: RepoUrlPicker
   ui:options:
@@ -146,9 +143,9 @@ repoUrl:
       - akilengineer
 ```
 
-`EntityNamePicker` validates the application name using Backstage's entity naming conventions.
-
 `RepoUrlPicker` provides a repository selector and restricts repository selection to GitHub repositories owned by the specified GitHub account.
+
+The form does not ask for an application name. The template uses the repository name instead, so the Terraform state key and website bucket always match the name the application's AWS roles are allowed to use. That name must also be the application's entry in `repository-config.tfvars` in `platform-foundation`.
 
 **Step 1: Generate Terraform configuration**
 
@@ -162,8 +159,10 @@ The first Scaffolder action uses `fetch:template`.
     targetPath: terraform
     templateFileExtension: .nunjucks
     values:
-      application_name: ${{ parameters.application_name }}
+      application_name: ${{ parameters.repoUrl | parseRepoUrl | pick('repo') }}
 ```
+
+`repoUrl` holds the full repository address. `parseRepoUrl` splits it into parts, and `pick('repo')` keeps only the repository name.
 
 This action takes the contents of `templates/static-website/content/` and generates the Terraform configuration in the application's `terraform/` directory.
 
@@ -184,7 +183,7 @@ After generating the Terraform configuration, the next action uses `publish:gith
   action: publish:github:pull-request
   input:
     repoUrl: ${{ parameters.repoUrl }}
-    branchName: feature/static-website-${{ parameters.application_name }}
+    branchName: feature/static-website-${{ parameters.repoUrl | parseRepoUrl | pick('repo') }}
     targetBranchName: main
 ```
 
@@ -211,7 +210,7 @@ use_lockfile = true
 
 This configures a unique Terraform state key for each application.
 
-For example, an application named `my-website` receives:
+For example, an application in a repository named `my-website` receives:
 
 ```text
 my-website/terraform.tfstate
